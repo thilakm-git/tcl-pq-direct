@@ -1,8 +1,8 @@
 # tcl-pq-direct
 
 Change the picture settings on a TCL C835 from a computer over the network,
-instead of using the TV's remote and menus. Tested on a TCL C835 on stock
-firmware (build `C05_eu_db-user` / `AR2101`, Android 11). Other TCL sets built
+instead of using the TV's remote and menus. Tested on a TCL C835, firmware
+build `C05_eu_db-user` / `AR2101`, Android 11. Other TCL sets built
 on the same MediaTek platform probably behave the same way, but the setting
 names and numbers may differ.
 
@@ -43,15 +43,13 @@ The settings window flashes on screen briefly while it works.
 
 ### 2. Individual settings, nothing on screen (needs root)
 
-This needs a root adb shell on the TV. The set it was tested on has one out of
-the box. The firmware is a normal production build (`ro.build.type=user`,
-`release-keys`, `ro.secure=1`, `ro.debuggable=0`), yet `adb shell` comes up as
-`uid 0` (SELinux `u:r:su:s0`) and there is a setuid-root `su` at
-`/system/xbin/su`. Nothing here was rooted with Magisk, a custom kernel or an
-exploit — this firmware simply exposes a root shell (a known class of TCL
-root-over-adb situation, e.g. CVE-2020-28055). SELinux stays enforced. TCL
-firmware that does not expose a root shell cannot run method 2; only method 1
-works there.
+This needs a root adb shell on the TV. On the set it was tested on, `adb shell`
+is root: `id` returns `uid 0`, SELinux `u:r:su:s0`, and a setuid-root `su` sits
+in the system image at `/system/xbin/su` (`-rwsr-x---`, root:shell). The build
+reports as a user build (`ro.build.type=user`, `release-keys`, `ro.secure=1`,
+`ro.debuggable=0`), and SELinux stays enforced. It was not set up with Magisk
+or a custom kernel. However a given set got its root shell, method 2 needs one;
+firmware without a root shell can only use method 1.
 
 The picture settings do not go through the normal Android system, so the usual
 `adb shell service call` cannot reach them. They run through native code
