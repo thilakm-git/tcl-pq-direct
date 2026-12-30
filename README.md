@@ -1,9 +1,10 @@
 # tcl-pq-direct
 
 Change the picture settings on a TCL C835 from a computer over the network,
-instead of using the TV's remote and menus. Tested on this one model; other
-TCL sets built on the same MediaTek platform probably behave the same way, but
-the setting names and numbers may differ.
+instead of using the TV's remote and menus. Tested on a TCL C835 running the
+engineering firmware build V999 (2025-06-20, Android 11). Other TCL sets built
+on the same MediaTek platform probably behave the same way, but the setting
+names and numbers may differ.
 
 ## What you can do with it
 
@@ -41,6 +42,12 @@ with `ITEM picture_brightness` and a `MOTION_VALUE` of 0 to 100 sets brightness.
 The settings window flashes on screen briefly while it works.
 
 ### 2. Individual settings, nothing on screen (needs root)
+
+This needs a root adb shell on the TV. The set it was tested on runs an
+engineering firmware build (V999) that already provides one: it ships its own
+`su`, so `adb shell` comes up as root with no Magisk, no custom kernel and no
+exploit, and SELinux stays enforced. Retail firmware gives no root shell, so
+method 2 does not apply there — only method 1 does.
 
 The picture settings do not go through the normal Android system, so the usual
 `adb shell service call` cannot reach them. They run through native code
