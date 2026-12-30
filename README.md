@@ -1,8 +1,8 @@
 # tcl-pq-direct
 
 Change the picture settings on a TCL C835 from a computer over the network,
-instead of using the TV's remote and menus. Tested on a TCL C835 running the
-engineering firmware build V999 (2025-06-20, Android 11). Other TCL sets built
+instead of using the TV's remote and menus. Tested on a TCL C835 on stock
+firmware (build `C05_eu_db-user` / `AR2101`, Android 11). Other TCL sets built
 on the same MediaTek platform probably behave the same way, but the setting
 names and numbers may differ.
 
@@ -43,11 +43,15 @@ The settings window flashes on screen briefly while it works.
 
 ### 2. Individual settings, nothing on screen (needs root)
 
-This needs a root adb shell on the TV. The set it was tested on runs an
-engineering firmware build (V999) that already provides one: it ships its own
-`su`, so `adb shell` comes up as root with no Magisk, no custom kernel and no
-exploit, and SELinux stays enforced. Retail firmware gives no root shell, so
-method 2 does not apply there — only method 1 does.
+This needs a root adb shell on the TV. The set it was tested on has one out of
+the box. The firmware is a normal production build (`ro.build.type=user`,
+`release-keys`, `ro.secure=1`, `ro.debuggable=0`), yet `adb shell` comes up as
+`uid 0` (SELinux `u:r:su:s0`) and there is a setuid-root `su` at
+`/system/xbin/su`. Nothing here was rooted with Magisk, a custom kernel or an
+exploit — this firmware simply exposes a root shell (a known class of TCL
+root-over-adb situation, e.g. CVE-2020-28055). SELinux stays enforced. TCL
+firmware that does not expose a root shell cannot run method 2; only method 1
+works there.
 
 The picture settings do not go through the normal Android system, so the usual
 `adb shell service call` cannot reach them. They run through native code
